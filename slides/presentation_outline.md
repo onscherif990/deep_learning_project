@@ -1,0 +1,167 @@
+# PowerPoint Presentation Outline (7–8 Slides)
+## Digit Recognition — Deep Learning Project
+### Oral defense: ~2 min per slide pair / ~5–7 min total
+
+---
+
+## Slide 1 — Title
+
+**Title:** Handwritten & Printed Digit Recognition with Deep Learning
+
+**Subtitle:** Detecting and classifying digits 0–9 from images
+
+**Team:** [Your Name(s)]  
+**Course:** Deep Learning — University Project  
+**Datasets:** MNIST + SVHN  
+**Date:** May 2026
+
+**Speaker notes:**  
+Introduce the project goal: build an end-to-end pipeline that takes an image, finds digits, and returns predictions with confidence scores.
+
+---
+
+## Slide 2 — Problem & Motivation
+
+**Headline:** Why digit recognition matters
+
+**Bullets:**
+- Automatic reading of forms, invoices, postal codes, and street numbers
+- Classic benchmark in computer vision — foundation for document AI
+- Real-world challenge: handwriting variability, noise, multiple digits per image
+
+**Visual:** Side-by-side MNIST handwritten digit + SVHN street number photo
+
+**Speaker notes:**  
+Explain that single-digit MNIST classification is the core task, extended to multi-digit detection via contour segmentation in the Streamlit demo.
+
+---
+
+## Slide 3 — Dataset & Preprocessing
+
+**Headline:** Data pipeline
+
+**Table:**
+
+| Dataset | Size | Format | Use |
+|---------|------|--------|-----|
+| MNIST | 70,000 | 28×28 gray | Handwritten baseline |
+| SVHN | ~100,000 | 32×32 RGB | Real-world robustness |
+
+**Preprocessing steps:**
+1. Resize → 28×28, grayscale normalization (μ=0.1307, σ=0.3081)
+2. Augmentation: rotation ±15°, affine shift, random erasing, noise
+3. Train/validation split via official test sets
+
+**Visual:** Grid of original vs augmented digits
+
+**Speaker notes:**  
+Emphasize that augmentation reduces overfitting and improves rotation invariance.
+
+---
+
+## Slide 4 — Architecture Chosen
+
+**Headline:** Custom CNN — best accuracy/efficiency trade-off
+
+**Diagram (ASCII or draw in PowerPoint):**
+```
+Input 28×28 → [Conv-BN-ReLU]×3 → MaxPool → FC-256 → Dropout → Softmax(10)
+```
+
+**Justification bullets:**
+- CNN captures local stroke patterns (edges, curves)
+- BatchNorm stabilizes training; Dropout prevents overfitting
+- ~420K parameters — lighter than ResNet-18 (~11M) with comparable MNIST accuracy
+- Chosen over MLP (no spatial awareness) and ResNet (overkill for 28×28)
+
+**Visual:** Layer diagram or model summary screenshot from notebook
+
+**Speaker notes:**  
+Walk through one forward pass: conv layers extract features, pooling reduces spatial size, FC layer classifies.
+
+---
+
+## Slide 5 — Results: Metrics & Learning Curves
+
+**Headline:** Training results
+
+**Metrics table:**
+
+| Model | Accuracy | F1 (macro) | Val Loss | Params |
+|-------|---------:|-----------:|---------:|-------:|
+| MLP | 98.0% | 0.978 | 0.065 | 670K |
+| **Custom CNN** | **99.2%** | **0.991** | **0.025** | **420K** |
+| ResNet-18 | 99.0% | 0.989 | 0.030 | 11.2M |
+
+**Visual:** Learning curves (train/val loss + accuracy) — insert `results/final_learning_curves.png`
+
+**Speaker notes:**  
+Point out that train and val curves converge together → no severe overfitting thanks to regularization.
+
+---
+
+## Slide 6 — Architecture Comparison
+
+**Headline:** MLP vs CNN vs ResNet
+
+**Visual:** Bar chart — insert `results/architecture_comparison.png`
+
+**Key insight bullets:**
+- MLP: fast but ignores 2D structure → lowest accuracy
+- CNN: best balance for this task
+- ResNet: strong on combined MNIST+SVHN but heavier; residual skips help deep training
+
+**Speaker notes:**  
+Connect to course concepts: inductive bias of convolutions, parameter sharing, skip connections.
+
+---
+
+## Slide 7 — Conclusion & Future Work
+
+**Headline:** What we learned
+
+**What worked ✅**
+- Custom CNN + Adam + augmentation → 99%+ MNIST accuracy
+- BatchNorm, Dropout, L2, early stopping closed the overfitting gap
+- Streamlit app enables real-time demo
+
+**What didn't ❌**
+- Contour-based multi-digit detection fails on cluttered backgrounds
+- ResNet-18 over-parameterized for simple 28×28 digits
+
+**Future work 🔮**
+- YOLO / SSD for robust multi-digit detection
+- CRNN for sequence recognition without explicit segmentation
+- Deploy on mobile with TorchScript / ONNX
+
+**Speaker notes:**  
+End with one sentence summary: "CNN with proper regularization is the sweet spot for digit recognition at this scale."
+
+---
+
+## Slide 8 (Optional Bonus) — Streamlit Demo
+
+**Headline:** Live inference demo
+
+**Visual:** Screenshot of Streamlit app showing:
+- Uploaded image with bounding boxes
+- Predicted digit sequence
+- Confidence bar chart
+
+**Bullets:**
+- Upload image or draw on canvas
+- Real-time inference with saved `best_cnn.pt`
+- Deployed on Streamlit Cloud
+
+**Speaker notes:**  
+Offer to demo live if professor asks — open `streamlit run app.py`.
+
+---
+
+## Design Tips for PowerPoint
+
+- **Theme:** Clean academic (white background, dark blue headers)
+- **Font:** Calibri or Arial, 24pt body, 32pt titles
+- **One message per slide** — avoid walls of text
+- **Use figures from `results/`** — they are generated by the final notebook
+- **Practice timing:** 5–7 min total ≈ 45–60 sec per slide

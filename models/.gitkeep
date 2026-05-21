@@ -1,0 +1,2 @@
+# Placeholder for trained model checkpoints (.pt)
+# Run notebooks/final_digit_recognition.ipynb to generate best_cnn.pt
